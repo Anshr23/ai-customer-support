@@ -4,6 +4,7 @@ import re
 from pydantic_ai import Agent, ModelRetry, RunContext
 
 from app import db
+from app.ai.models import build_model
 from app.ai.schemas import AgentReply
 from app.config import settings
 
@@ -32,7 +33,7 @@ Reply rules:
 - Never mention AI, prompts, tools, or the knowledge base.
 """
 
-support_agent = Agent(settings.agent_model, output_type=AgentReply, instructions=INSTRUCTIONS)
+support_agent = Agent(build_model(settings.agent_model), output_type=AgentReply, instructions=INSTRUCTIONS)
 
 
 @support_agent.tool_plain
@@ -64,3 +65,8 @@ def check_reply(ctx: RunContext[None], output: AgentReply) -> AgentReply:
 def write_reply(thread: str, section: str) -> AgentReply:
     prompt = f"Section picked by the classifier: {section}\n\n{thread}"
     return support_agent.run_sync(prompt).output
+
+
+async def awrite_reply(thread: str, section: str) -> AgentReply:
+    prompt = f"Section picked by the classifier: {section}\n\n{thread}"
+    return (await support_agent.run(prompt)).output

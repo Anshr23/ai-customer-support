@@ -1,7 +1,7 @@
 import asyncio
 from dataclasses import dataclass
 
-from pydantic_ai.exceptions import ModelRateLimitError, ModelUnavailableError
+from pydantic_ai.exceptions import FallbackExceptionGroup, ModelRateLimitError, ModelUnavailableError
 from pydantic_evals import Case, Dataset
 from pydantic_evals.evaluators import Evaluator, EvaluatorContext
 
@@ -26,10 +26,17 @@ async def run_pipeline(email: str) -> Decision:
     for attempt in range(4):
         try:
             return await adecide(email)
-        except ModelRateLimitError:
+        except (ModelRateLimitError, FallbackExceptionGroup) as err:
             if attempt == 3:
                 raise
-            await asyncio.sleep(45)
+            if isinstance(err, FallbackExceptionGroup):
+                sub_types = (ModelRateLimitError, ModelUnavailableError)
+                if not all(isinstance(e, sub_types) for e in err.exceptions):
+                    raise
+                is_rate_limit = any(isinstance(e, ModelRateLimitError) for e in err.exceptions)
+                await asyncio.sleep(45 if is_rate_limit else 5 * (attempt + 1))
+            else:
+                await asyncio.sleep(45)
         except ModelUnavailableError:
             if attempt == 3:
                 raise

@@ -10,8 +10,8 @@ Read the email thread and classify the latest customer message.
 
 Sections:
 - paddle-boards: inflatable paddle boards, sizes, inflation, leaks, fins, pumps, paddles, leashes
-- shelving: flat-pack bookcases and cube units, assembly, panels, hardware, finishes
-- returns-and-warranty: returns, refunds, and warranty for any product
+- shelving: flat-pack bookcases and cube units (HP-S3, HP-S5, HP-C4, HP-C9), assembly, panels, hardware, wrong finish/color
+- returns-and-warranty: general returns, refunds, and warranty for any product (not shelving wrong-finish or damaged/missing shelving parts)
 - shipping: delivery, tracking, and shipping of replacement parts
 - other: anything else
 
@@ -33,6 +33,7 @@ classifier = Agent(
     build_model(settings.classifier_model),
     output_type=Classification,
     instructions=INSTRUCTIONS,
+    retries=3,
 )
 
 

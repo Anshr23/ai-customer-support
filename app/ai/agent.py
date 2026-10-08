@@ -17,8 +17,11 @@ You write the answer to the latest customer message in the email thread.
 Steps:
 1. Call get_section for "brand-and-tone" and for "escalation-rules".
 2. Call get_section for the section the classifier picked. Call list_sections if you need another.
-3. Answer only with facts from those sections. If they do not answer the question,
-   set enough_information to false.
+3. Answer only with facts from those sections. If the topic is not covered at all,
+   set enough_information to false. When a product problem IS covered (like missing parts,
+   missing screws/hardware, damaged panels, or a slow leak) and you are asking the customer
+   for missing details (order number, board size, model, or part numbers), keep
+   enough_information as true.
 4. When the customer reports a problem with a paddle board or a shelf, fill in issue.
    Ask for the order number, the board size or model, and part numbers when they are missing.
    For a slow leak, explain the valve check unless the customer already did it.
@@ -33,7 +36,12 @@ Reply rules:
 - Never mention AI, prompts, tools, or the knowledge base.
 """
 
-support_agent = Agent(build_model(settings.agent_model), output_type=AgentReply, instructions=INSTRUCTIONS)
+support_agent = Agent(
+    build_model(settings.agent_model),
+    output_type=AgentReply,
+    instructions=INSTRUCTIONS,
+    retries=3,
+)
 
 
 @support_agent.tool_plain
